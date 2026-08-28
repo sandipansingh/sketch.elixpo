@@ -47,6 +47,7 @@ export default function Toolbar() {
         <>
           <button
             title="Tool Lock (Q)"
+            aria-label="Tool Lock (Q)"
             onClick={toggleToolLock}
             className={`relative w-[33px] h-[30px] flex items-center justify-center rounded-lg transition-all duration-200 ${
               toolLock
@@ -78,6 +79,7 @@ export default function Toolbar() {
             <button
               key="ai"
               title={item.title}
+              aria-label={item.title}
               onClick={toggleAIModal}
               className="w-[33px] h-[31px] flex items-center justify-center rounded-lg text-accent hover:bg-accent/15 transition-all duration-200"
             >
@@ -102,6 +104,7 @@ export default function Toolbar() {
           <button
             key={item.tool}
             title={item.title}
+            aria-label={item.title}
             onClick={() => setActiveTool(item.tool)}
             className={`relative w-[33px] h-[31px] flex items-center justify-center rounded-lg transition-all duration-200 ${
               isActive

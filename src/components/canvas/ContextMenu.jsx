@@ -19,27 +19,47 @@ function getCleanSVG() {
 
 function renderToCanvas(clone, scale, bgColor) {
   return new Promise((resolve) => {
+    const svgEl = window.svg
+    if (!svgEl) return resolve(null)
     const svgData = new XMLSerializer().serializeToString(clone)
-    const vb = window.svg.viewBox.baseVal
+    const vb = svgEl.viewBox?.baseVal
+    const width = (vb && vb.width > 0) ? vb.width : (svgEl.clientWidth || 800)
+    const height = (vb && vb.height > 0) ? vb.height : (svgEl.clientHeight || 600)
     const canvas = document.createElement('canvas')
-    canvas.width = vb.width * scale
-    canvas.height = vb.height * scale
+    canvas.width = width * scale
+    canvas.height = height * scale
     const ctx = canvas.getContext('2d')
     ctx.scale(scale, scale)
     const img = new Image()
     const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' })
     const url = URL.createObjectURL(blob)
+    let cleanedUp = false
+    const cleanup = () => {
+      if (!cleanedUp) {
+        cleanedUp = true
+        URL.revokeObjectURL(url)
+      }
+    }
     img.onload = () => {
       if (bgColor) {
         ctx.fillStyle = bgColor
-        ctx.fillRect(0, 0, vb.width, vb.height)
+        ctx.fillRect(0, 0, width, height)
       }
-      ctx.drawImage(img, 0, 0, vb.width, vb.height)
-      URL.revokeObjectURL(url)
+      ctx.drawImage(img, 0, 0, width, height)
+      cleanup()
       resolve(canvas)
     }
-    img.onerror = () => { URL.revokeObjectURL(url); resolve(null) }
+    img.onerror = () => {
+      cleanup()
+      resolve(null)
+    }
     img.src = url
+    setTimeout(() => {
+      if (!cleanedUp) {
+        cleanup()
+        resolve(null)
+      }
+    }, 5000)
   })
 }
 

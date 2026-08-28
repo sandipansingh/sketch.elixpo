@@ -79,6 +79,11 @@ export default function useKeyboardShortcuts() {
           }
           return
         }
+        if (key === '?' || (key === '/' && e.shiftKey)) {
+          e.preventDefault()
+          useUIStore.getState().toggleShortcutsModal()
+          return
+        }
         if (key === '/') {
           e.preventDefault()
           useUIStore.getState().toggleCommandPalette()

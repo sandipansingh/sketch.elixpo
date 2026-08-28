@@ -1,4 +1,13 @@
-import { setupDevPlatform } from '@cloudflare/next-on-pages/next-dev'
+if (typeof globalThis.File === 'undefined') {
+  globalThis.File = class File extends Blob {
+    constructor(chunks, filename, opts = {}) {
+      super(chunks, opts)
+      this.name = filename
+      this.lastModified = opts?.lastModified || Date.now()
+    }
+  }
+}
+
 import { createRequire } from 'module'
 
 const require_ = createRequire(import.meta.url)
@@ -47,22 +56,27 @@ const nextConfig = {
 };
 
 if (process.env.NODE_ENV === 'development') {
-  await setupDevPlatform({
-    bindings: {
-      D1_DATABASES: {
-        DB: {
-          database_name: 'lixsketch',
-          database_id: '65fc6d04-d659-4cb6-b34c-750a763693e4',
-          migrations_dir: 'worker/migrations',
+  try {
+    const { setupDevPlatform } = await import('@cloudflare/next-on-pages/next-dev')
+    await setupDevPlatform({
+      bindings: {
+        D1_DATABASES: {
+          DB: {
+            database_name: 'lixsketch',
+            database_id: '65fc6d04-d659-4cb6-b34c-750a763693e4',
+            migrations_dir: 'worker/migrations',
+          },
+        },
+        KV_NAMESPACES: {
+          KV: {
+            id: 'aa3a1466b15e443a8f0858c3b9a776c8',
+          },
         },
       },
-      KV_NAMESPACES: {
-        KV: {
-          id: 'aa3a1466b15e443a8f0858c3b9a776c8',
-        },
-      },
-    },
-  })
+    })
+  } catch (e) {
+    console.warn('[next.config] setupDevPlatform warning:', e.message)
+  }
 }
 
 export default nextConfig;
