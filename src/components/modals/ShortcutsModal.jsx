@@ -77,7 +77,7 @@ export default function ShortcutsModal() {
     { keys: 'Ctrl+-', action: t('shortcuts.zoomOut') },
     { keys: 'Ctrl+0', action: t('shortcuts.resetZoom') },
     { keys: "Ctrl+'", action: t('shortcuts.toggleGrid') },
-    { keys: 'Ctrl+/', action: t('shortcuts.shortcutsHelp') },
+    { keys: 'Shift+?', action: t('shortcuts.shortcutsHelp') },
   ], [t])
 
   if (!shortcutsModalOpen) return null
